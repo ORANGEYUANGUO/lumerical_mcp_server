@@ -83,6 +83,8 @@ class SessionManager:
 _last_result = None  # cache for export_data
 
 sessions = SessionManager()
+
+_sim_approved = False  # Simulation approval flag (resets per session)
 
 # ---------------------------------------------------------------------------
 # Tool definitions
@@ -166,6 +168,11 @@ TOOLS = [
     {"name": "mode_get_data", "description": "Get mode data: neff, loss, and field profile.",
      "inputSchema": {"type": "object", "properties": {"mode_index": {"type": "integer", "default": 1}}, "required": []}},
 
+    # --- Simulation approval ---
+    {"name": "request_simulation_approval", "description": "Approve simulation execution. WARNING: FDTD/CHARGE simulations consume significant time (5-30 min) and computing resources. Call this tool to explicitly confirm before running run_simulation, charge_run, or mode_find_modes.",
+     "inputSchema": {"type": "object", "properties": {"confirm": {"type": "boolean", "description": "Set to true to approve simulation execution."}},
+     "required": ["confirm"]}},
+
     # --- File & Data ---
     {"name": "save_project", "description": "Save current project to a .fsp/.ldev/.lms file.",
      "inputSchema": {"type": "object", "properties": {"filename": {"type": "string"}}, "required": ["filename"]}},
@@ -305,12 +312,27 @@ def make_svg_heatmap(data, xlabel, ylabel, title, width=600, height=500):
 # ---------------------------------------------------------------------------
 def handle_tool_call(name, args):
     """Execute a tool. Returns (ok, result_text)."""
-    global _last_result
+    global _last_result, _sim_approved
     ok, err_msg, ses = sessions.require()
-    need_solver = name not in ("open_solver", "close_solver")
+    need_solver = name not in ("open_solver", "close_solver", "request_simulation_approval")
 
     if need_solver and not ok:
         return False, err_msg
+
+    # Simulation approval guard
+    SIM_WARNINGS = {
+        "run_simulation": "FDTD simulation (5-30 min)",
+        "charge_run": "CHARGE simulation (5-30 min)",
+        "mode_find_modes": "MODE eigenmode solve (1-5 min)"
+    }
+    if name in SIM_WARNINGS and not _sim_approved:
+        w = ("** Simulation requires approval **\n\n"
+             + SIM_WARNINGS[name] + "\n\n"
+             + "Please confirm by calling:\n"
+             + "request_simulation_approval(confirm=true)\n\n"
+             + "Once approved, subsequent simulations can run directly.")
+        return True, w
+
 
     try:
         # --- General ---
@@ -402,6 +424,13 @@ def handle_tool_call(name, args):
             ses.eval(f"set('source intensity',{args.get('source_intensity',1.0)});")
             return True, "Generation monitor added."
 
+        elif name == "request_simulation_approval":
+            if args.get("confirm") == True:
+                _sim_approved = True
+                return True, "Simulation approved. You can now run simulations."
+            else:
+                return True, "Simulation approval cancelled."
+
         elif name == "run_simulation":
             timeout = args.get("timeout_minutes", 30)
             log(f"Running {sessions.solver_type} simulation (timeout: {timeout} min)...")
@@ -595,3 +624,4 @@ def main():
 if __name__ == "__main__":
     main()
 
+

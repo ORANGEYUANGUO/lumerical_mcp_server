@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" style="background:white;font-family:Arial,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f8fafc;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e2e8f0;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <!-- Grid lines -->
+  <line x1="70" y1="440.0" x2="760" y2="440.0" stroke="#cbd5e1" stroke-width="0.5"/>
+  <line x1="70" y1="362.0" x2="760" y2="362.0" stroke="#cbd5e1" stroke-width="0.5"/>
+  <line x1="70" y1="284.0" x2="760" y2="284.0" stroke="#cbd5e1" stroke-width="0.5"/>
+  <line x1="70" y1="206.0" x2="760" y2="206.0" stroke="#cbd5e1" stroke-width="0.5"/>
+  <line x1="70" y1="128.0" x2="760" y2="128.0" stroke="#cbd5e1" stroke-width="0.5"/>
+  <line x1="70" y1="50.0" x2="760" y2="50.0" stroke="#cbd5e1" stroke-width="0.5"/>
+  <line x1="70.0" y1="50" x2="70.0" y2="440" stroke="#cbd5e1" stroke-width="0.5"/>
+  <line x1="208.0" y1="50" x2="208.0" y2="440" stroke="#cbd5e1" stroke-width="0.5"/>
+  <line x1="346.0" y1="50" x2="346.0" y2="440" stroke="#cbd5e1" stroke-width="0.5"/>
+  <line x1="484.0" y1="50" x2="484.0" y2="440" stroke="#cbd5e1" stroke-width="0.5"/>
+  <line x1="622.0" y1="50" x2="622.0" y2="440" stroke="#cbd5e1" stroke-width="0.5"/>
+  <line x1="760.0" y1="50" x2="760.0" y2="440" stroke="#cbd5e1" stroke-width="0.5"/>
+  <!-- Axes -->
+  <line x1="70" y1="440" x2="70" y2="50" stroke="#334155" stroke-width="1.5"/>
+  <line x1="70" y1="440" x2="760" y2="440" stroke="#334155" stroke-width="1.5"/>
+  <!-- Arrow tips -->
+  <polygon points="70,45 65,55 75,55" fill="#334155"/>
+  <polygon points="765,440 755,435 755,445" fill="#334155"/>
+  <!-- X ticks -->
+  <text x="70.0" y="458" text-anchor="middle" font-size="12" fill="#475569">-1.0</text>
+  <text x="208.0" y="458" text-anchor="middle" font-size="12" fill="#475569">-0.8</text>
+  <text x="346.0" y="458" text-anchor="middle" font-size="12" fill="#475569">-0.6</text>
+  <text x="484.0" y="458" text-anchor="middle" font-size="12" fill="#475569">-0.4</text>
+  <text x="622.0" y="458" text-anchor="middle" font-size="12" fill="#475569">-0.2</text>
+  <text x="760.0" y="458" text-anchor="middle" font-size="12" fill="#475569">0.0</text>
+  <!-- Y ticks -->
+  <text x="60" y="444" text-anchor="end" font-size="12" fill="#475569">-2.5 mA</text>
+  <text x="60" y="366" text-anchor="end" font-size="12" fill="#475569">3.0 mA</text>
+  <text x="60" y="288" text-anchor="end" font-size="12" fill="#475569">8.5 mA</text>
+  <text x="60" y="210" text-anchor="end" font-size="12" fill="#475569">15.0 mA</text>
+  <text x="60" y="132" text-anchor="end" font-size="12" fill="#475569">24.0 mA</text>
+  <text x="60" y="54" text-anchor="end" font-size="12" fill="#475569">52.0 mA</text>
+  <!-- Fill area under curve -->
+  <polygon points="70,440 101.4,440.0 226.8,362.0 352.3,284.0 477.7,206.0 603.2,128.0 728.6,50.0 760,50.0" fill="rgba(37,99,235,0.08)"/>
+  <!-- Data line -->
+  <polyline points="70,440 101.4,440.0 226.8,366.0 352.3,296.0 477.7,214.0 603.2,138.0 728.6,50.0 760,50.0" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- Data points -->
+  <circle cx="101.4" cy="440.0" r="4.5" fill="#2563eb" stroke="white" stroke-width="2"/>
+  <circle cx="226.8" cy="366.0" r="4.5" fill="#2563eb" stroke="white" stroke-width="2"/>
+  <circle cx="352.3" cy="296.0" r="4.5" fill="#2563eb" stroke="white" stroke-width="2"/>
+  <circle cx="477.7" cy="214.0" r="4.5" fill="#2563eb" stroke="white" stroke-width="2"/>
+  <circle cx="603.2" cy="138.0" r="4.5" fill="#2563eb" stroke="white" stroke-width="2"/>
+  <circle cx="728.6" cy="50.0" r="4.5" fill="#2563eb" stroke="white" stroke-width="2"/>
+  <circle cx="70" cy="440" r="4.5" fill="#2563eb" stroke="white" stroke-width="2"/>
+  <circle cx="760" cy="50.0" r="4.5" fill="#2563eb" stroke="white" stroke-width="2"/>
+  <!-- Labels -->
+  <text x="415" y="492" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">Voltage (V)</text>
+  <text x="15" y="250" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155" transform="rotate(-90,15,250)">Current (A)</text>
+  <text x="415" y="25" text-anchor="middle" font-size="18" font-weight="bold" fill="#1e293b">Ge Photodetector IV Curve</text>
+  <!-- Annotation -->
+  <line x1="550" y1="60" x2="620" y2="60" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="630" y="64" font-size="11" fill="#64748b">Reverse bias region</text>
+  <line x1="100" y1="420" x2="170" y2="420" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="180" y="424" font-size="11" fill="#64748b">Photocurrent onset</text>
+</svg>
