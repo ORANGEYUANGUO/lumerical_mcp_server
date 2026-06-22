@@ -7,3 +7,11 @@ build/
 .vscode/
 .idea/
 *.bat
+
+# 一次性设置/测试脚本
+*.ps1
+*.txt
+
+# 测试输出文件（SVG等）
+test_*.svg
+iv_curve*.svg
