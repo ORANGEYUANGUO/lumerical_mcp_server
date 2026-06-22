@@ -1,0 +1,4 @@
+=== C:\Users\Guosj_\AppData\Roaming\Ansys ===
+ACCESS DENIED or ERROR: 对路径“C:\Users\Guosj_\AppData\Roaming\Ansys”的访问被拒绝。
+=== C:\Users\Guosj_\AppData\Local\Lumerical ===
+ACCESS DENIED or ERROR: 对路径“C:\Users\Guosj_\AppData\Local\Lumerical”的访问被拒绝。
