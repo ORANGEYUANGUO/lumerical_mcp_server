@@ -24,6 +24,8 @@ import traceback
 
 import io
 
+import math
+
 
 
 # ---------------------------------------------------------------------------
@@ -175,6 +177,183 @@ OUTPUT_DIR = r"E:\Ph.D_Folder\PECVD-Ge\simulation"  # Default output directory f
 
 
 # ---------------------------------------------------------------------------
+# Result inspection helpers
+# ---------------------------------------------------------------------------
+
+def _clean_scalar(value):
+    """Convert lumapi/numpy scalar-like values to JSON-safe Python values."""
+    if hasattr(value, "item"):
+        try:
+            value = value.item()
+        except Exception:
+            pass
+    if isinstance(value, complex):
+        if abs(value.imag) < 1e-15:
+            return float(value.real)
+        return {"real": float(value.real), "imag": float(value.imag)}
+    if isinstance(value, float):
+        if math.isnan(value) or math.isinf(value):
+            return str(value)
+        return value
+    if isinstance(value, (str, int, bool)) or value is None:
+        return value
+    return str(value)
+
+
+def _array_shape(value):
+    if hasattr(value, "shape"):
+        try:
+            return list(value.shape)
+        except Exception:
+            pass
+    if isinstance(value, (list, tuple)):
+        shape = []
+        cur = value
+        while isinstance(cur, (list, tuple)):
+            shape.append(len(cur))
+            cur = cur[0] if cur else []
+        return shape
+    return []
+
+
+def _iter_values(value):
+    """Yield scalar values from array/list-like results without importing numpy."""
+    if hasattr(value, "flat"):
+        try:
+            for item in value.flat:
+                yield item
+            return
+        except Exception:
+            pass
+    if isinstance(value, (list, tuple)):
+        for item in value:
+            yield from _iter_values(item)
+    else:
+        yield value
+
+
+def _numeric_summary(value, max_samples=5):
+    vals = []
+    count = 0
+    min_v = None
+    max_v = None
+    for raw in _iter_values(value):
+        scalar = _clean_scalar(raw)
+        if isinstance(scalar, dict):
+            num = math.hypot(scalar["real"], scalar["imag"])
+        elif isinstance(scalar, (int, float)):
+            num = float(scalar)
+        else:
+            continue
+        if math.isnan(num) or math.isinf(num):
+            continue
+        if len(vals) < max_samples:
+            vals.append(scalar)
+        min_v = num if min_v is None else min(min_v, num)
+        max_v = num if max_v is None else max(max_v, num)
+        count += 1
+    return {
+        "shape": _array_shape(value),
+        "numeric_count": count,
+        "min_abs_or_value": min_v,
+        "max_abs_or_value": max_v,
+        "samples": vals
+    }
+
+
+def _get_obj_prop(obj, prop):
+    try:
+        return _clean_scalar(getattr(obj, prop))
+    except Exception:
+        return None
+
+
+def _object_summary(obj):
+    typ = _get_obj_prop(obj, "type")
+    props = ["name", "type", "enabled"]
+    if typ == "Rectangle":
+        props += ["material", "x min", "x max", "x span", "y", "y min", "y max",
+                  "y span", "z min", "z max", "z span", "mesh order"]
+    elif typ == "DFTMonitor":
+        props += ["monitor type", "x min", "x max", "x span", "y", "y min",
+                  "y max", "y span", "z", "z min", "z max", "z span",
+                  "frequency points", "wavelength center", "wavelength span",
+                  "output power", "output Ex", "output Ey", "output Ez",
+                  "output Hx", "output Hy", "output Hz"]
+    elif typ == "Mesh":
+        props += ["x min", "x max", "x span", "y", "y min", "y max", "y span",
+                  "z min", "z max", "z span", "dx", "dy", "dz",
+                  "override x mesh", "override y mesh", "override z mesh"]
+    elif typ == "ModeSource":
+        props += ["injection axis", "direction", "mode selection", "x", "y",
+                  "y span", "z", "z span", "center wavelength",
+                  "wavelength start", "wavelength stop", "selected mode number"]
+    elif typ == "FDTD":
+        props += ["dimension", "x min", "x max", "x span", "y", "y span", "z",
+                  "z span", "simulation time", "mesh accuracy",
+                  "background material", "x min bc", "x max bc", "y min bc",
+                  "y max bc", "z min bc", "z max bc", "auto shutoff min",
+                  "auto shutoff max"]
+    return {p.replace(" ", "_"): _get_obj_prop(obj, p) for p in props}
+
+
+def _list_result_names(ses, monitor_name):
+    try:
+        text = ses.getresult(monitor_name)
+    except Exception:
+        return []
+    if not isinstance(text, str):
+        return []
+    names = []
+    for raw in text.replace("\r", "\n").split("\n"):
+        name = raw.strip()
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+def _get_result_dataset_summary(ses, object_name, result_name):
+    data = ses.getresult(object_name, result_name)
+    if isinstance(data, dict):
+        out = {}
+        for key, value in data.items():
+            if key == "Lumerical_dataset":
+                continue
+            out[key] = _numeric_summary(value)
+        return out
+    return _numeric_summary(data)
+
+
+def _as_float_vector(value):
+    return [float(_clean_scalar(v)) for v in _iter_values(value)]
+
+
+def _nested_get3(arr, i, j, k):
+    return arr[i][j][k]
+
+
+def _to_complex_scalar(value):
+    """Unwrap lumapi/numpy singleton arrays and return a complex scalar."""
+    while True:
+        if hasattr(value, "flat"):
+            try:
+                value = next(iter(value.flat))
+                continue
+            except Exception:
+                pass
+        if isinstance(value, (list, tuple)):
+            if not value:
+                return 0j
+            value = value[0]
+            continue
+        break
+    value = _clean_scalar(value)
+    if isinstance(value, dict):
+        return complex(value["real"], value["imag"])
+    return complex(value)
+
+
+# ---------------------------------------------------------------------------
 
 # Tool definitions
 
@@ -195,6 +374,29 @@ TOOLS = [
     {"name": "eval_script", "description": "Execute raw Lumerical script on the current solver.",
 
      "inputSchema": {"type": "object", "properties": {"script": {"type": "string"}}, "required": ["script"]}},
+
+    {"name": "inspect_project", "description": "Inspect loaded project objects, geometry, sources, monitors, mesh overrides, and FDTD region without running a simulation.",
+
+     "inputSchema": {"type": "object", "properties": {}}},
+
+    {"name": "get_fdtd_run_summary", "description": "Read existing FDTD run status, timing, auto shutoff, memory, and source mode summary without running a simulation.",
+
+     "inputSchema": {"type": "object", "properties": {"source_name": {"type": "string", "default": "src"}}, "required": []}},
+
+    {"name": "get_monitor_result_summary", "description": "Summarize available data/results for a monitor. If result_name is set, summarize that result dataset.",
+
+     "inputSchema": {"type": "object", "properties": {
+         "monitor_name": {"type": "string"},
+         "result_name": {"type": "string"}},
+         "required": ["monitor_name"]}},
+
+    {"name": "compute_x_power_profile", "description": "Compute x-direction power profile from a 3D field monitor using Sx=0.5*real(Ey*conj(Hz)-Ez*conj(Hy)).",
+
+     "inputSchema": {"type": "object", "properties": {
+         "monitor_name": {"type": "string", "default": "gen_rate"},
+         "smooth_points": {"type": "integer", "default": 25},
+         "sample_count": {"type": "integer", "default": 21}},
+         "required": []}},
 
 
 
@@ -672,6 +874,330 @@ def handle_tool_call(name, args):
             ses.eval(args["script"])
 
             return True, "Script executed."
+
+
+
+        elif name == "inspect_project":
+
+            ses.selectall()
+
+            objects = [_object_summary(obj) for obj in ses.getAllSelectedObjects()]
+
+            return True, json.dumps({
+                "solver_type": sessions.solver_type,
+                "object_count": len(objects),
+                "objects": objects
+            }, indent=2)
+
+
+
+        elif name == "get_fdtd_run_summary":
+
+            if sessions.solver_type != "FDTD":
+
+                return False, f"Wrong solver: {sessions.solver_type} (need FDTD)"
+
+            source_name = args.get("source_name", "src")
+
+            summary = {}
+
+            for result_name in ["status", "simulation run time", "peak memory usage"]:
+
+                try:
+
+                    summary[result_name.replace(" ", "_")] = _clean_scalar(ses.getresult("FDTD", result_name))
+
+                except Exception as e:
+
+                    summary[result_name.replace(" ", "_")] = {"error": str(e)}
+
+            try:
+
+                shutoff = ses.getresult("FDTD", "autoshutoff level")
+
+                autoshutoff = shutoff.get("autoshutoff", [])
+
+                times = shutoff.get("t", [])
+
+                walls = shutoff.get("wall clock time", [])
+
+                auto_vals = [float(_clean_scalar(v)) for v in _iter_values(autoshutoff)]
+
+                t_vals = [float(_clean_scalar(v)) for v in _iter_values(times)]
+
+                wall_vals = [float(_clean_scalar(v)) for v in _iter_values(walls)]
+
+                summary["autoshutoff"] = {
+                    "points": len(auto_vals),
+                    "min": min(auto_vals) if auto_vals else None,
+                    "max": max(auto_vals) if auto_vals else None,
+                    "final": auto_vals[-1] if auto_vals else None,
+                    "final_time_s": t_vals[-1] if t_vals else None,
+                    "final_wall_clock_s": wall_vals[-1] if wall_vals else None
+                }
+
+            except Exception as e:
+
+                summary["autoshutoff"] = {"error": str(e)}
+
+            source = {}
+
+            for result_name in ["neff", "TE polarization fraction", "loss", "P0"]:
+
+                try:
+
+                    source[result_name.replace(" ", "_")] = _get_result_dataset_summary(ses, source_name, result_name)
+
+                except Exception as e:
+
+                    source[result_name.replace(" ", "_")] = {"error": str(e)}
+
+            summary["source_name"] = source_name
+
+            summary["source"] = source
+
+            return True, json.dumps(summary, indent=2)
+
+
+
+        elif name == "get_monitor_result_summary":
+
+            monitor_name = args["monitor_name"]
+
+            result_name = args.get("result_name")
+
+            available_data = []
+
+            try:
+
+                raw_data_names = ses.getdata(monitor_name)
+
+                if isinstance(raw_data_names, str):
+
+                    available_data = [n for n in raw_data_names.replace("\r", " ").replace("\n", " ").split(" ") if n]
+
+            except Exception:
+
+                pass
+
+            summary = {
+                "monitor_name": monitor_name,
+                "available_results": _list_result_names(ses, monitor_name),
+                "available_data": available_data,
+                "coordinates": {}
+            }
+
+            for coord in ["x", "y", "z", "f"]:
+
+                try:
+
+                    values = _as_float_vector(ses.getdata(monitor_name, coord))
+
+                    summary["coordinates"][coord] = {
+                        "points": len(values),
+                        "min": min(values) if values else None,
+                        "max": max(values) if values else None
+                    }
+
+                except Exception:
+
+                    pass
+
+            if result_name:
+
+                summary["result_name"] = result_name
+
+                summary["result"] = _get_result_dataset_summary(ses, monitor_name, result_name)
+
+                if result_name == "T":
+
+                    summary["warning"] = (
+                        "T is the transmission result of this monitor orientation. "
+                        "For a Z-normal monitor such as field_Ge, it is not a strict "
+                        "x-direction output transmission through the Ge absorber."
+                    )
+
+            return True, json.dumps(summary, indent=2)
+
+
+
+        elif name == "compute_x_power_profile":
+
+            monitor_name = args.get("monitor_name", "gen_rate")
+
+            smooth_points = max(1, int(args.get("smooth_points", 25)))
+
+            sample_count = max(2, int(args.get("sample_count", 21)))
+
+            x = _as_float_vector(ses.getdata(monitor_name, "x"))
+
+            y = _as_float_vector(ses.getdata(monitor_name, "y"))
+
+            z = _as_float_vector(ses.getdata(monitor_name, "z"))
+
+            ey = ses.getdata(monitor_name, "Ey")
+
+            ez = ses.getdata(monitor_name, "Ez")
+
+            hy = ses.getdata(monitor_name, "Hy")
+
+            hz = ses.getdata(monitor_name, "Hz")
+
+            if not x or not y or not z:
+
+                return False, "Monitor coordinates are empty."
+
+            wy = []
+
+            for j in range(len(y)):
+
+                if len(y) == 1:
+
+                    wy.append(1.0)
+
+                elif j == 0:
+
+                    wy.append((y[1] - y[0]) / 2)
+
+                elif j == len(y) - 1:
+
+                    wy.append((y[-1] - y[-2]) / 2)
+
+                else:
+
+                    wy.append((y[j + 1] - y[j - 1]) / 2)
+
+            wz = []
+
+            for k in range(len(z)):
+
+                if len(z) == 1:
+
+                    wz.append(1.0)
+
+                elif k == 0:
+
+                    wz.append((z[1] - z[0]) / 2)
+
+                elif k == len(z) - 1:
+
+                    wz.append((z[-1] - z[-2]) / 2)
+
+                else:
+
+                    wz.append((z[k + 1] - z[k - 1]) / 2)
+
+            try:
+
+                import numpy as _np
+
+                weights = _np.asarray(wy)[:, None] * _np.asarray(wz)[None, :]
+
+                sx = 0.5 * (_np.asarray(ey) * _np.conjugate(_np.asarray(hz)) -
+                            _np.asarray(ez) * _np.conjugate(_np.asarray(hy))).real
+
+                sx = _np.squeeze(sx)
+
+                power = _np.sum(sx * weights[None, :, :], axis=(1, 2)).astype(float).tolist()
+
+            except Exception:
+
+                power = []
+
+                for i in range(len(x)):
+
+                    total = 0.0
+
+                    for j in range(len(y)):
+
+                        row_weight = wy[j]
+
+                        for k in range(len(z)):
+
+                            eyv = _to_complex_scalar(_nested_get3(ey, i, j, k))
+
+                            ezv = _to_complex_scalar(_nested_get3(ez, i, j, k))
+
+                            hyv = _to_complex_scalar(_nested_get3(hy, i, j, k))
+
+                            hzv = _to_complex_scalar(_nested_get3(hz, i, j, k))
+
+                            sx = 0.5 * (eyv * hzv.conjugate() - ezv * hyv.conjugate()).real
+
+                            total += sx * row_weight * wz[k]
+
+                    power.append(total)
+
+            entry_n = min(max(3, smooth_points), len(power))
+
+            entry_raw = sum(power[:entry_n]) / entry_n
+
+            if entry_raw < 0:
+
+                power = [-p for p in power]
+
+                entry_raw = -entry_raw
+
+            smooth = []
+
+            half = smooth_points // 2
+
+            for i in range(len(power)):
+
+                lo = max(0, i - half)
+
+                hi = min(len(power), i + half + 1)
+
+                smooth.append(sum(power[lo:hi]) / (hi - lo))
+
+            entry_smooth = sum(smooth[:entry_n]) / entry_n
+
+            exit_smooth = sum(smooth[-entry_n:]) / entry_n
+
+            step = max(1, (len(x) - 1) // (sample_count - 1))
+
+            samples = []
+
+            for idx in range(0, len(x), step):
+
+                samples.append({
+                    "x_m": x[idx],
+                    "x_um": x[idx] * 1e6,
+                    "power": power[idx],
+                    "power_norm_entry": power[idx] / entry_raw if entry_raw else None,
+                    "smooth_power_norm_entry": smooth[idx] / entry_smooth if entry_smooth else None
+                })
+
+            if samples[-1]["x_m"] != x[-1]:
+
+                idx = len(x) - 1
+
+                samples.append({
+                    "x_m": x[idx],
+                    "x_um": x[idx] * 1e6,
+                    "power": power[idx],
+                    "power_norm_entry": power[idx] / entry_raw if entry_raw else None,
+                    "smooth_power_norm_entry": smooth[idx] / entry_smooth if entry_smooth else None
+                })
+
+            result = {
+                "monitor_name": monitor_name,
+                "formula": "Sx = 0.5*real(Ey*conj(Hz)-Ez*conj(Hy)); P(x)=integral_yz(Sx)",
+                "coordinate_points": {"x": len(x), "y": len(y), "z": len(z)},
+                "x_range_um": [x[0] * 1e6, x[-1] * 1e6],
+                "smooth_points": smooth_points,
+                "entry_power": entry_raw,
+                "exit_power": sum(power[-entry_n:]) / entry_n,
+                "entry_smooth_power": entry_smooth,
+                "exit_smooth_power": exit_smooth,
+                "exit_over_entry": (sum(power[-entry_n:]) / entry_n) / entry_raw if entry_raw else None,
+                "exit_smooth_over_entry": exit_smooth / entry_smooth if entry_smooth else None,
+                "samples": samples
+            }
+
+            _last_result = result
+
+            return True, json.dumps(result, indent=2)
 
 
 
@@ -1226,7 +1752,3 @@ def main():
 if __name__ == "__main__":
 
     main()
-
-
-
-

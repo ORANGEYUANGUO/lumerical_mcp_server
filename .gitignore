@@ -1,4 +1,5 @@
-﻿__pycache__/
+__pycache__/
+**/__pycache__/
 *.pyc
 *.pyo
 *.egg-info/
@@ -15,3 +16,18 @@ build/
 # 测试输出文件（SVG等）
 test_*.svg
 iv_curve*.svg
+
+# 临时数据文件
+temp/
+
+# 本地 Codex/agent 配置，不推送
+.codex/
+.agents/
+
+# Lumerical 仿真原始数据和大文件
+simulation/
+*.fsp
+*.h5
+*.ldf
+*.mat
+*.log
