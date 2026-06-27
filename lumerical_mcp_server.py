@@ -26,6 +26,8 @@ import io
 
 import math
 
+import re
+
 
 
 # ---------------------------------------------------------------------------
@@ -43,6 +45,12 @@ if LUMAPI_PYTHON not in sys.path:
 
 
 import lumapi
+
+from mcp_tools.pecvd_msm_tools import (
+    PECVD_MSM_TOOL_NAMES,
+    PECVD_MSM_TOOLS,
+    handle_pecvd_msm_tool,
+)
 
 
 
@@ -174,6 +182,51 @@ sessions = SessionManager()
 _sim_approved = False  # Simulation approval flag (resets per session)
 
 OUTPUT_DIR = r"E:\Ph.D_Folder\PECVD-Ge\simulation"  # Default output directory for all simulation data
+
+SIMULATION_ROOT = OUTPUT_DIR
+
+
+def _is_under_dir(path, root):
+    path = os.path.abspath(path)
+    root = os.path.abspath(root)
+    return path == root or path.startswith(root + os.sep)
+
+
+def _safe_output_path(filename, allowed_exts=None):
+    """把写入文件限制在 OUTPUT_DIR 下，避免路径穿越。"""
+    name = os.path.basename(str(filename))
+    if not name:
+        raise ValueError("filename is empty")
+    ext = os.path.splitext(name)[1].lower()
+    if allowed_exts and ext not in allowed_exts:
+        raise ValueError(f"extension {ext} is not allowed")
+    path = os.path.abspath(os.path.join(OUTPUT_DIR, name))
+    if not _is_under_dir(path, OUTPUT_DIR):
+        raise ValueError("output path escapes OUTPUT_DIR")
+    return path
+
+
+def _safe_load_path(filename):
+    """加载项目只允许 simulation 根目录内的 Lumerical 工程文件。"""
+    raw = str(filename)
+    path = raw if os.path.isabs(raw) else os.path.join(OUTPUT_DIR, raw)
+    path = os.path.abspath(path)
+    if not _is_under_dir(path, SIMULATION_ROOT):
+        raise ValueError("project path must stay under simulation root")
+    if os.path.splitext(path)[1].lower() not in (".fsp", ".ldev", ".lms"):
+        raise ValueError("unsupported project extension")
+    return path
+
+
+def _script_requests_simulation(script):
+    """拦截 raw eval_script 绕过审批运行仿真的情况。"""
+    text = str(script).lower()
+    patterns = [
+        r"(^|[^a-z0-9_])run\s*(;|\()",
+        r"(^|[^a-z0-9_])findmodes\s*(;|\()",
+        r"(^|[^a-z0-9_])runanalysis\s*(;|\()",
+    ]
+    return any(re.search(pattern, text) for pattern in patterns)
 
 
 # ---------------------------------------------------------------------------
@@ -583,6 +636,7 @@ TOOLS = [
 ]
 
 
+TOOLS.extend(PECVD_MSM_TOOLS)
 
 TOOL_MAP = {t["name"]: t for t in TOOLS}
 
@@ -824,7 +878,15 @@ def handle_tool_call(name, args):
 
     ok, err_msg, ses = sessions.require()
 
-    need_solver = name not in ("open_solver", "close_solver", "request_simulation_approval", "set_output_dir")
+    no_solver_tools = (
+        "open_solver",
+        "close_solver",
+        "request_simulation_approval",
+        "set_output_dir",
+        "check_fabrication_rules",
+        "estimate_msm_pd_metrics",
+    )
+    need_solver = name not in no_solver_tools
 
 
 
@@ -851,6 +913,19 @@ def handle_tool_call(name, args):
 
     try:
 
+        # --- PECVD-Ge MSM 专用 P0 工具 ---
+        if name in PECVD_MSM_TOOL_NAMES:
+
+            ok, result, data = handle_pecvd_msm_tool(
+                name, args, ses, sessions.solver_type, OUTPUT_DIR
+            )
+
+            if data is not None:
+
+                _last_result = data
+
+            return ok, result
+
         # --- General ---
 
         if name == "open_solver":
@@ -870,6 +945,14 @@ def handle_tool_call(name, args):
 
 
         elif name == "eval_script":
+
+            if _script_requests_simulation(args["script"]) and not _sim_approved:
+
+                return True, (
+                    "** Script requires simulation approval **\n\n"
+                    "eval_script contains run/findmodes/runanalysis-like commands.\n"
+                    "Call request_simulation_approval(confirm=true) first."
+                )
 
             ses.eval(args["script"])
 
@@ -1355,10 +1438,12 @@ def handle_tool_call(name, args):
 
         elif name == "set_output_dir":
             new_dir = args["path"]
-            global OUTPUT_DIR
+            abs_dir = os.path.abspath(new_dir)
+            if not _is_under_dir(abs_dir, SIMULATION_ROOT):
+                return False, f"Output directory must stay under: {SIMULATION_ROOT}"
             if not os.path.isdir(new_dir):
-                os.makedirs(new_dir, exist_ok=True)
-            OUTPUT_DIR = new_dir
+                os.makedirs(abs_dir, exist_ok=True)
+            OUTPUT_DIR = abs_dir
             return True, f"Output directory set to: {OUTPUT_DIR}"
 
         elif name == "request_simulation_approval":
@@ -1444,8 +1529,8 @@ def handle_tool_call(name, args):
 
         elif name == "save_project":
 
-            fpath = os.path.join(OUTPUT_DIR, args["filename"])
-            ses.eval(f'save("{fpath}");')
+            fpath = _safe_output_path(args["filename"], (".fsp", ".ldev", ".lms"))
+            ses.save(fpath)
 
             return True, f"Project saved: {fpath}"
 
@@ -1453,7 +1538,7 @@ def handle_tool_call(name, args):
 
         elif name == "load_project":
 
-            fname = os.path.join(OUTPUT_DIR, args["filename"])
+            fname = _safe_load_path(args["filename"])
 
             ext = fname.split(".")[-1].lower()
 
@@ -1473,9 +1558,8 @@ def handle_tool_call(name, args):
 
         elif name == "export_data":
 
-            fname = os.path.join(OUTPUT_DIR, args["filename"])
-
             fmt = args["format"]
+            fname = _safe_output_path(args["filename"], (".csv", ".json"))
 
             if _last_result is None:
 
@@ -1597,7 +1681,7 @@ def handle_tool_call(name, args):
 
                 return False, err
 
-            fname = os.path.join(OUTPUT_DIR, args["filename"])
+            fname = _safe_output_path(args["filename"], (".svg",))
 
             with open(fname, "w", encoding="utf-8") as f:
 
@@ -1621,7 +1705,7 @@ def handle_tool_call(name, args):
 
                 return False, err
 
-            fname = os.path.join(OUTPUT_DIR, args["filename"])
+            fname = _safe_output_path(args["filename"], (".svg",))
 
             with open(fname, "w", encoding="utf-8") as f:
 

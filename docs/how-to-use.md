@@ -93,6 +93,9 @@ Available tools: ['open_solver', 'close_solver', ...]
 | | `get_fdtd_run_summary` | 查看已保存 FDTD 状态、auto shutoff、内存和模式摘要 |
 | | `get_monitor_result_summary` | 查看监视器结果、坐标范围、数据形状和关键标量 |
 | | `compute_x_power_profile` | 用 3D 场监视器计算 x 方向坡印廷矢量功率剖面 |
+| **PECVD-Ge MSM P0** | `build_plasmonic_msm_ge_pd` | 构建 plasmonic MSM Ge PD 初始 FDTD 模型，不运行仿真 |
+| | `check_fabrication_rules` | 检查 PECVD/Au/slot/介质层/电场等一阶工艺风险 |
+| | `estimate_msm_pd_metrics` | 快速估算电场、电容、RC 带宽、渡越时间带宽和响应度上限 |
 | **安全** | `request_simulation_approval` | 批准仿真执行 |
 | | `set_output_dir` | 修改输出目录 |
 

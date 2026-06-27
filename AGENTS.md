@@ -1,4 +1,17 @@
-﻿# PECVD-Ge Codex Agent - Lumerical MCP Server
+# PECVD-Ge Codex Agent - Lumerical MCP Server
+
+## 新上下文启动规则
+
+当 Codex/agent 在本项目开启新上下文时，应先阅读以下三个文件，再进行分析、修改、仿真或 Git 操作：
+
+1. `README.md` - 了解项目目标、入口文件、环境变量和安全规则。
+2. `AGENTS.md` - 了解本项目对 agent 的工作约定、MCP 工具和仿真审批机制。
+3. `docs/project_structure.md` - 了解文件布局、脚本归档位置和仿真数据边界。
+
+如果任务涉及 MCP 配置或实际调用 Lumerical，再继续阅读：
+
+- `docs/mcp_configuration.md`
+- `docs/how-to-use.md`
 
 ## 项目概述
 
@@ -81,7 +94,7 @@ env = { PYTHONPATH = "E:\\software\\ANSYS Inc\\v251\\Lumerical\\api\\python", AN
 ### Git 提交流程
 - 提交前运行 `git status` 确认变更范围
 - `.gitignore` 已忽略: `__pycache__/`、`*.ps1`、`*.txt`、测试 SVG 文件
-- 远程仓库: `https://github.com/ORANGEYUANGUO/PECVD-Ge-codex-agent.git`
+- 远程仓库: `https://github.com/Luminex98/lumerical_mcp_server.git`
 
 ## 注意事项
 - **FDTD 和 CHARGE 仿真耗时很长（5-30 分钟）**，务必先请求审核
