@@ -25,7 +25,7 @@
    风险：`set_output_dir` 可把输出目录切到项目仿真根目录外。
 
    处理：`set_output_dir` 现在必须位于
-   `E:\Ph.D_Folder\PECVD-Ge\simulation` 根目录之内。
+   `E:\Ph.D_Folder\PECVD-Ge\02_simulations` 根目录之内。
 
 4. 项目加载范围
 

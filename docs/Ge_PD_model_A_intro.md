@@ -1,4 +1,4 @@
-﻿# Ge-PD 仿真模型 A 技术说明
+# Ge-PD 仿真模型 A 技术说明
 
 ## 模型概述
 
@@ -112,4 +112,4 @@ Si 波导末端 (x=10µm) 与 Ge 吸收区起始端直接物理接触，光无�
 | `Ge_PD_model_A_fine.fsp` | 5 nm | GPU 显存不足无法运行 |
 | `Ge_PD_model_B_8nm.fsp` | 8 nm | 对比模型 (10µm Ge) |
 
-文件路径: `E:\Ph.D_Folder\PECVD-Ge\simulation\new_model\`
+文件路径: `E:\Ph.D_Folder\PECVD-Ge\02_simulations\new_model\`

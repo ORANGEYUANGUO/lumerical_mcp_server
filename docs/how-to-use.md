@@ -1,4 +1,4 @@
-﻿# How to Use — Lumerical MCP Server 操作指南
+# How to Use — Lumerical MCP Server 操作指南
 
 ## 目录
 
@@ -89,6 +89,7 @@ Available tools: ['open_solver', 'close_solver', ...]
 | **文件** | `save_project` / `load_project` | 保存/加载项目文件 |
 | | `export_data` | 导出数据为 CSV/JSON |
 | **可视化** | `plot_xy` / `plot_2d` | 生成 SVG 曲线图/热力图 |
+| **COMSOL 桥接** | `export_generation_for_comsol` | 将 FDTD 光生载流子产生率导出为 COMSOL 插值表 |
 | **只读检查** | `inspect_project` | 查看对象、材料、几何、源、监视器和 FDTD 区域 |
 | | `get_fdtd_run_summary` | 查看已保存 FDTD 状态、auto shutoff、内存和模式摘要 |
 | | `get_monitor_result_summary` | 查看监视器结果、坐标范围、数据形状和关键标量 |
@@ -347,12 +348,12 @@ export_data(format="csv", filename="sweep_results.csv")
 export_data(format="json", filename="sweep_results.json")
 ```
 
-文件保存在 `OUTPUT_DIR`（默认 `E:\Ph.D_Folder\PECVD-Ge\simulation`）。
+文件保存在 `OUTPUT_DIR`（默认 `E:\Ph.D_Folder\PECVD-Ge\02_simulations`）。
 
 ### 7.2 修改输出目录
 
 ```python
-set_output_dir(path="E:\Ph.D_Folder\PECVD-Ge\simulation\my_project")
+set_output_dir(path="E:\Ph.D_Folder\PECVD-Ge\02_simulations\my_project")
 ```
 
 ### 7.3 可视化图表
@@ -389,8 +390,24 @@ plot_2d(
 save_project(filename="my_simulation.fsp")
 
 # 加载已有项目
-load_project(filename="E:\Ph.D_Folder\PECVD-Ge\simulation\Opt\Opt\Opt.fsp")
+load_project(filename="E:\Ph.D_Folder\PECVD-Ge\02_simulations\Opt\Opt\Opt.fsp")
 ```
+
+### 7.5 导出到 COMSOL
+
+```python
+export_generation_for_comsol(
+  monitor_name="generation rate",
+  result_name="G",
+  data_name="G",
+  filename="comsol_generation.txt",
+  coordinate_unit="um"
+)
+```
+
+成功标志：返回结果中的 `rows` 大于 0，且 `filename` 指向生成的表格文件。
+在 COMSOL 中使用 `Definitions > Functions > Interpolation` 导入该文件，参数为
+`x, y, z`。详细步骤见 `docs/comsol_generation_bridge.md`。
 
 ---
 
@@ -479,8 +496,8 @@ open_solver(type="FDTD")  # 或需要的类型
 | MCP 服务器 | `E:\Ph.D_Folder\PECVD-Ge\codex_agent\lumerical_mcp_server.py` |
 | Codex 配置 | `C:\Users\Guosj_\.codex\config.toml` |
 | Lumerical API | `E:\software\ANSYS Inc\v251\Lumerical\api\python` |
-| 默认输出目录 | `E:\Ph.D_Folder\PECVD-Ge\simulation` |
-| 现有模型 | `E:\Ph.D_Folder\PECVD-Ge\simulation\Opt\Opt\Opt.fsp` |
+| 默认输出目录 | `E:\Ph.D_Folder\PECVD-Ge\02_simulations` |
+| 现有模型 | `E:\Ph.D_Folder\PECVD-Ge\02_simulations\Opt\Opt\Opt.fsp` |
 
 ### B. 工具调用速查表
 

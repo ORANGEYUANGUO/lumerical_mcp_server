@@ -20,6 +20,18 @@ ANSYSLMD_LICENSE_FILE = "1055@localhost"
 PYTHONIOENCODING = "utf-8"
 ```
 
+Optional COMSOL MCP configuration:
+
+```toml
+[mcp_servers.comsol]
+command = "C:\\Users\\Guosj_\\AppData\\Local\\Programs\\Python\\Python311\\python.exe"
+args = ["-X", "utf8", "E:\\Ph.D_Folder\\PECVD-Ge\\codex_agent\\comsol_mcp_server.py"]
+startup_timeout_sec = 60
+
+[mcp_servers.comsol.env]
+PYTHONIOENCODING = "utf-8"
+```
+
 Recommended explicitly approved read-only/inspection tools:
 
 ```toml
@@ -55,6 +67,14 @@ then confirm `tools/list` includes:
 - `get_monitor_result_summary`
 - `compute_x_power_profile`
 
+For the COMSOL server, confirm `tools/list` includes:
+
+- `inspect_generation_file`
+- `prepare_comsol_generation_table`
+- `build_comsol_semiconductor_model`
+- `run_comsol_iv`
+
 Do not use `run_simulation`, `charge_run`, or `mode_find_modes` unless
 `request_simulation_approval(confirm=true)` has been called first.
-
+Do not use `run_comsol_iv` unless
+`request_comsol_simulation_approval(confirm=true)` has been called first.

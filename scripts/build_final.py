@@ -1,9 +1,9 @@
-﻿import sys, os
+import sys, os
 sys.path.insert(0, r"E:\software\ANSYS Inc\v251\Lumerical\api\python")
 os.environ["ANSYSLMD_LICENSE_FILE"] = "1055@localhost"
 import lumapi
 
-OUT = r"E:\Ph.D_Folder\PECVD-Ge\simulation\new_model"
+OUT = r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\new_model"
 os.makedirs(OUT, exist_ok=True)
 log = lambda s: print(s, flush=True)
 ev = lambda fdtd, s: fdtd.eval(s)

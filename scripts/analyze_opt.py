@@ -1,13 +1,13 @@
-﻿import sys, os
+import sys, os
 sys.path.insert(0, r"E:\software\ANSYS Inc\v251\Lumerical\api\python")
 os.environ["ANSYSLMD_LICENSE_FILE"] = "1055@localhost"
 import lumapi, json
 
 p = lambda s: print(s, flush=True)
-OUT = r"E:\Ph.D_Folder\PECVD-Ge\simulation"
+OUT = r"E:\Ph.D_Folder\PECVD-Ge\02_simulations"
 
 fdtd = lumapi.FDTD(hide=True)
-fdtd.load(r"E:\Ph.D_Folder\PECVD-Ge\simulation\Opt\Opt\Opt.fsp")
+fdtd.load(r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\Opt\Opt\Opt.fsp")
 p("Loaded Opt.fsp")
 
 # Try to get available results

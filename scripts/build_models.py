@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 Ge-PD 双模型构建脚本
 模型 A（保守）: Ge 5µm×1.5µm×0.35µm
@@ -9,7 +9,7 @@ sys.path.insert(0, r"E:\software\ANSYS Inc\v251\Lumerical\api\python")
 os.environ["ANSYSLMD_LICENSE_FILE"] = "1055@localhost"
 import lumapi
 
-OUT = r"E:\Ph.D_Folder\PECVD-Ge\simulation\new_model"
+OUT = r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\new_model"
 os.makedirs(OUT, exist_ok=True)
 
 def log(msg):

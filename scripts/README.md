@@ -10,6 +10,12 @@ inspecting Lumerical simulation projects.
   saves `Ge_PD_model_B_balanced.fsp`. It does not run FDTD.
 - `model_summary.py` - lightweight model summary helper.
 - `test_license.py` - checks whether the Lumerical license/API can be reached.
+- `export_generation_for_comsol.py` - converts already exported JSON
+  optical-generation data into a COMSOL interpolation table.
+- `comsol/templates/` - Java templates rendered by the COMSOL MCP server.
+- `comsol/plot_barrier_sweep_iv.py` - reads
+  `barrier_sweep_summary.mat` from a COMSOL barrier sweep and writes the
+  dark/light/photo IV PNG figures.
 
 ## Model Builders
 
@@ -43,5 +49,4 @@ the corrected `Sx` method.
 - These scripts may open Lumerical projects, but they should not run expensive
   simulations unless the user explicitly approves.
 - Keep generated simulation files under
-  `E:\Ph.D_Folder\PECVD-Ge\simulation\`, not in this repo.
-
+  `E:\Ph.D_Folder\PECVD-Ge\02_simulations\`, not in this repo.

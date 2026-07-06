@@ -46,6 +46,12 @@ if LUMAPI_PYTHON not in sys.path:
 
 import lumapi
 
+from mcp_tools.comsol_bridge import (
+    COMSOL_GENERATION_TOOL_NAMES,
+    COMSOL_GENERATION_TOOLS,
+    extract_generation_from_session,
+    write_comsol_interpolation_table,
+)
 from mcp_tools.pecvd_msm_tools import (
     PECVD_MSM_TOOL_NAMES,
     PECVD_MSM_TOOLS,
@@ -181,7 +187,7 @@ sessions = SessionManager()
 
 _sim_approved = False  # Simulation approval flag (resets per session)
 
-OUTPUT_DIR = r"E:\Ph.D_Folder\PECVD-Ge\simulation"  # Default output directory for all simulation data
+OUTPUT_DIR = r"E:\Ph.D_Folder\PECVD-Ge\02_simulations"  # Default output directory for all simulation data
 
 SIMULATION_ROOT = OUTPUT_DIR
 
@@ -637,6 +643,7 @@ TOOLS = [
 
 
 TOOLS.extend(PECVD_MSM_TOOLS)
+TOOLS.extend(COMSOL_GENERATION_TOOLS)
 
 TOOL_MAP = {t["name"]: t for t in TOOLS}
 
@@ -881,6 +888,7 @@ def handle_tool_call(name, args):
     no_solver_tools = (
         "open_solver",
         "close_solver",
+        "load_project",
         "request_simulation_approval",
         "set_output_dir",
         "check_fabrication_rules",
@@ -925,6 +933,44 @@ def handle_tool_call(name, args):
                 _last_result = data
 
             return ok, result
+
+        if name in COMSOL_GENERATION_TOOL_NAMES:
+
+            if sessions.solver_type != "FDTD":
+
+                return False, f"Wrong solver: {sessions.solver_type} (need FDTD)"
+
+            monitor_name = args.get("monitor_name", "generation rate")
+
+            result_name = args.get("result_name", "G")
+
+            data_name = args.get("data_name", "G")
+
+            fname = _safe_output_path(args.get("filename", "comsol_generation.txt"), (".txt", ".csv"))
+
+            x, y, z, generation, generation_key = extract_generation_from_session(
+                ses, monitor_name, result_name, data_name
+            )
+
+            summary = write_comsol_interpolation_table(
+                fname,
+                x,
+                y,
+                z,
+                generation,
+                coordinate_unit=args.get("coordinate_unit", "um"),
+                scale=float(args.get("scale", 1.0)),
+                max_points=int(args.get("max_points", 250000)),
+                include_zero_coordinates=bool(args.get("include_zero_coordinates", True)),
+            )
+
+            summary["monitor_name"] = monitor_name
+
+            summary["generation_key"] = generation_key
+
+            _last_result = summary
+
+            return True, json.dumps(summary, indent=2)
 
         # --- General ---
 

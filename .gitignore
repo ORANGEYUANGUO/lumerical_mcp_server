@@ -25,9 +25,10 @@ temp/
 .agents/
 
 # Lumerical 仿真原始数据和大文件
-simulation/
+02_simulations/
 *.fsp
 *.h5
 *.ldf
 *.mat
 *.log
+tmp/

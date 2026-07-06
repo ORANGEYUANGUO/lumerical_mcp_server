@@ -1,11 +1,11 @@
-﻿import sys, os
+import sys, os
 sys.path.insert(0, r"E:\software\ANSYS Inc\v251\Lumerical\api\python")
 os.environ["ANSYSLMD_LICENSE_FILE"] = "1055@localhost"
 import lumapi
 import numpy as np
 import json
 
-fdtd = lumapi.FDTD(r"E:\Ph.D_Folder\PECVD-Ge\simulation\new_model\Ge_PD_model_A_8nm.fsp", hide=True)
+fdtd = lumapi.FDTD(r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\new_model\Ge_PD_model_A_8nm.fsp", hide=True)
 print("Loaded project")
 
 fdtd.select("field_Ge")
@@ -59,7 +59,7 @@ yvec = getdata("field_Ge","y");
 # Integrate over y to get 1D profile
 Tprofile = integrate(Tmatrix, 2, yvec);
 # Save
-matlabsave("E:\\\\Ph.D_Folder\\\\PECVD-Ge\\\\simulation\\\\new_model\\\\power_profile.mat", Tprofile, xvec);
+matlabsave("E:\\\\Ph.D_Folder\\\\PECVD-Ge\\\\02_simulations\\\\new_model\\\\power_profile.mat", Tprofile, xvec);
 """
 try:
     # This might fail because of T keyword

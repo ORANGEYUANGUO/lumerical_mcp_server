@@ -1,11 +1,11 @@
-﻿import sys, os
+import sys, os
 sys.path.insert(0, r"E:\software\ANSYS Inc\v251\Lumerical\api\python")
 os.environ["ANSYSLMD_LICENSE_FILE"] = "1055@localhost"
 import lumapi
 p = lambda s: print(s, flush=True)
 
 fdtd = lumapi.FDTD(hide=True)
-fdtd.load(r"E:\Ph.D_Folder\PECVD-Ge\simulation\Opt\Opt\Opt.fsp")
+fdtd.load(r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\Opt\Opt\Opt.fsp")
 p("Loaded!")
 
 # Try known monitor names from the original model
@@ -29,7 +29,7 @@ for m in monitor_names:
 p("\n=== Reading gen_2d.mat ===")
 try:
     from scipy.io import loadmat
-    data = loadmat(r"E:\Ph.D_Folder\PECVD-Ge\simulation\Opt\Opt\gen_2d.mat")
+    data = loadmat(r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\Opt\Opt\gen_2d.mat")
     p(f"Keys: {list(data.keys())}")
     for k in data:
         if not k.startswith("__"):

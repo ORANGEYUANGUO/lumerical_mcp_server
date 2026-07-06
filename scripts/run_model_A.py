@@ -1,11 +1,11 @@
-﻿import sys, os, time
+import sys, os, time
 sys.path.insert(0, r"E:\software\ANSYS Inc\v251\Lumerical\api\python")
 os.environ["ANSYSLMD_LICENSE_FILE"] = "1055@localhost"
 import lumapi, numpy as np
 p = lambda s: print(s, flush=True)
 
-FSP = r"E:\Ph.D_Folder\PECVD-Ge\simulation\new_model\Ge_PD_model_A_fine.fsp"
-OUT = r"E:\Ph.D_Folder\PECVD-Ge\simulation\new_model"
+FSP = r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\new_model\Ge_PD_model_A_fine.fsp"
+OUT = r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\new_model"
 
 p(f"Loading {FSP}...")
 fdtd = lumapi.FDTD(hide=True)

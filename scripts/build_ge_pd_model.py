@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 Ge-PD 新模型构建脚本 (v2)
 - hide=True 无界面模式
@@ -12,7 +12,7 @@ os.environ["ANSYSLMD_LICENSE_FILE"] = "1055@localhost"
 
 import lumapi
 
-OUT = r"E:\Ph.D_Folder\PECVD-Ge\simulation\new_model"
+OUT = r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\new_model"
 os.makedirs(OUT, exist_ok=True)
 
 def log(msg):

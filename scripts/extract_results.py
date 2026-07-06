@@ -1,9 +1,9 @@
-﻿import sys
+import sys
 sys.path.insert(0, r"E:\software\ANSYS Inc\v251\Lumerical\api\python")
 import lumapi
 import json
 
-fdtd = lumapi.FDTD(r"E:\Ph.D_Folder\PECVD-Ge\simulation\new_model\Ge_PD_model_A_8nm.fsp", False)
+fdtd = lumapi.FDTD(r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\new_model\Ge_PD_model_A_8nm.fsp", False)
 
 # Get all result names
 results = fdtd.getresult()
@@ -70,7 +70,7 @@ summary = {
     }
 }
 
-with open(r"E:\Ph.D_Folder\PECVD-Ge\simulation\new_model\analysis_summary.json", "w") as f:
+with open(r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\new_model\analysis_summary.json", "w") as f:
     json.dump(summary, f, indent=2)
 
 print("\nSummary saved to analysis_summary.json")

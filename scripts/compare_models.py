@@ -1,4 +1,4 @@
-﻿import sys, os
+import sys, os
 sys.path.insert(0, r"E:\software\ANSYS Inc\v251\Lumerical\api\python")
 os.environ["ANSYSLMD_LICENSE_FILE"] = "1055@localhost"
 import lumapi, numpy as np
@@ -118,5 +118,5 @@ def inspect(fsp_path, label):
     fdtd.close()
 
 # Inspect both models
-inspect(r"E:\Ph.D_Folder\PECVD-Ge\simulation\new_model\Ge_PD_model_A.fsp", "MODEL A (New)")
-inspect(r"E:\Ph.D_Folder\PECVD-Ge\simulation\Opt\Opt\Opt.fsp", "MODEL Opt.fsp (Original)")
+inspect(r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\new_model\Ge_PD_model_A.fsp", "MODEL A (New)")
+inspect(r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\Opt\Opt\Opt.fsp", "MODEL Opt.fsp (Original)")

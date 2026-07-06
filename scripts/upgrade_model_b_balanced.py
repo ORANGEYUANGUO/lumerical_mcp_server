@@ -8,9 +8,9 @@ os.environ.setdefault("ANSYSLMD_LICENSE_FILE", "1055@localhost")
 import lumapi
 
 
-IN_FSP = Path(r"E:\Ph.D_Folder\PECVD-Ge\simulation\new_model\Ge_PD_model_B_fine.fsp")
-OUT_FSP = Path(r"E:\Ph.D_Folder\PECVD-Ge\simulation\new_model\Ge_PD_model_B_balanced.fsp")
-OUT_LSF = Path(r"E:\Ph.D_Folder\PECVD-Ge\simulation\new_model\upgrade_model_B_balanced.lsf")
+IN_FSP = Path(r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\new_model\Ge_PD_model_B_fine.fsp")
+OUT_FSP = Path(r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\new_model\Ge_PD_model_B_balanced.fsp")
+OUT_LSF = Path(r"E:\Ph.D_Folder\PECVD-Ge\02_simulations\new_model\upgrade_model_B_balanced.lsf")
 
 
 def log(message):

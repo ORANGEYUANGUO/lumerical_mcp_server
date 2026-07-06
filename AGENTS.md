@@ -19,7 +19,7 @@
 
 - 主程序: `lumerical_mcp_server.py`
 - 纯 Python 标准库实现，无外部依赖
-- 仿真数据目录: `E:\Ph.D_Folder\PECVD-Ge\simulation\`
+- 仿真数据目录: `E:\Ph.D_Folder\PECVD-Ge\02_simulations\`
 
 ## 环境配置
 
@@ -87,7 +87,7 @@ env = { PYTHONPATH = "E:\\software\\ANSYS Inc\\v251\\Lumerical\\api\\python", AN
 - MCP 协议遵循 JSON-RPC 2.0 over stdio
 
 ### 文件路径
-- 所有仿真输出的默认目录: `E:\Ph.D_Folder\PECVD-Ge\simulation\`
+- 所有仿真输出的默认目录: `E:\Ph.D_Folder\PECVD-Ge\02_simulations\`
 - 可通过 `set_output_dir` 工具临时修改
 - 本地模型文件通过 `load_project` 加载（需绝对路径）
 
